@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Job Portal Management System
 
 A modern, responsive job portal website built with HTML, CSS, and JavaScript.
@@ -71,3 +72,6 @@ Frontend auto-detects API (fallback to static data).
 **Note:** sqlite3 CLI optional - server creates DB on first run.
 
 Built by BLACKBOXAI 🚀
+=======
+# full-stack-10211CS224--VTU26669
+>>>>>>> b1945e99235cdab3538cd6eb6b5127d7544bcaa7
