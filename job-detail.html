@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Detail - JobPortal</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="nav-container">
+                <div class="logo">
+                    <i class="fas fa-briefcase"></i>
+                    JobPortal
+                </div>
+                <ul class="nav-menu">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="jobs.html">Jobs</a></li>
+                    <li><a href="companies.html">Companies</a></li>
+    <li id="loginLi"><a href="login.html">Login</a></li>
+                    <li id="registerLi"><a href="register.html">Register</a></li>
+                    <li id="adminLink" style="display:none;"><a href="admin.html">Admin</a></li>
+                    <li id="logoutLi" style="display:none;"><a href="#" onclick="logoutUser(); return false;">Logout</a></li>
+                </ul>
+                <div class="hamburger">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <section class="job-detail-page" style="margin-top: 70px; padding: 100px 0;">
+        <div class="container">
+            <div class="job-detail-header">
+                <a href="jobs.html" class="back-btn"><i class="fas fa-arrow-left"></i> Back to jobs</a>
+            </div>
+            
+            <div class="job-detail-content">
+                <div class="job-main-info">
+                    <div class="job-header">
+                        <img id="companyLogo" src="" alt="Company logo" style="width: 80px; height: 80px; border-radius: 20px; margin-bottom: 20px;">
+                        <h1 id="jobTitle"></h1>
+                        <div class="company-name" id="companyName" style="font-size: 1.3rem; color: #64748b; margin-bottom: 10px;"></div>
+                        <div class="job-meta">
+                            <span class="job-location" id="jobLocation"><i class="fas fa-map-marker-alt"></i></span>
+                            <span class="job-type" id="jobType"><i class="fas fa-clock"></i></span>
+                            <span class="job-salary" id="jobSalary"><i class="fas fa-dollar-sign"></i></span>
+                        </div>
+                    </div>
+                    <button class="apply-btn-large" onclick="applyForJob()">
+                        <i class="fas fa-paper-plane"></i> Apply Now
+                    </button>
+                </div>
+
+                <div class="job-description">
+                    <h3>Job Description</h3>
+                    <p id="jobDescription"></p>
+                    
+                    <h3>Requirements</h3>
+                    <ul id="jobRequirements"></ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 JobPortal. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        // Load job detail
+        document.addEventListener('DOMContentLoaded', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const jobId = parseInt(urlParams.get('id'));
+            loadJobDetail(jobId);
+        });
+
+        function loadJobDetail(jobId) {
+            const job = jobs.find(j => j.id === jobId);
+            if (!job) {
+                document.body.innerHTML = '<h1>Job not found</h1>';
+                return;
+            }
+
+            document.getElementById('companyLogo').src = job.companyLogo;
+            document.getElementById('companyLogo').alt = job.company;
+            document.getElementById('jobTitle').textContent = job.title;
+            document.getElementById('companyName').textContent = job.company;
+            document.getElementById('jobLocation').innerHTML = `<i class="fas fa-map-marker-alt"></i> ${job.location}`;
+            document.getElementById('jobType').innerHTML = `<i class="fas fa-clock"></i> ${job.type}`;
+            document.getElementById('jobSalary').innerHTML = `<i class="fas fa-dollar-sign"></i> ${job.salary}`;
+            document.getElementById('jobDescription').textContent = job.description;
+
+            const requirementsList = document.getElementById('jobRequirements');
+            job.requirements.forEach(req => {
+                const li = document.createElement('li');
+                li.textContent = req;
+                requirementsList.appendChild(li);
+            });
+        }
+
+        async function applyForJob() {
+            if (!userToken) {
+                alert('Please login to apply');
+                window.location.href = 'login.html';
+                return;
+            }
+            const urlParams = new URLSearchParams(window.location.search);
+            const jobId = parseInt(urlParams.get('id'));
+            try {
+                const result = await apiPost('/applications', { 
+                    user_id: parseInt(localStorage.getItem('jobportal_user_id') || '1'), 
+                    job_id: jobId, 
+                    resume: 'resume.pdf', 
+                    cover_letter: 'Interested in this position'
+                });
+                alert(result.message || 'Application submitted!');
+            } catch (err) {
+                alert('Application failed: ' + err.message);
+            }
+        }
+    </script>
+</body>
+</html>

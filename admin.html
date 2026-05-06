@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - JobPortal</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .admin-dashboard { margin-top: 70px; padding: 60px 0; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 25px; margin-bottom: 50px; }
+        .stat-card { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; border-radius: 15px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); text-align: center; position: relative; overflow: hidden; }
+        .stat-card:nth-child(2) { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .stat-card:nth-child(3) { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+        .stat-card:nth-child(4) { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); }
+        .stat-card::before { content: ''; position: absolute; top: -50%; right: -50%; width: 200px; height: 200px; background: rgba(255,255,255,0.1); border-radius: 50%; }
+        .stat-number { font-size: 2.5rem; font-weight: bold; position: relative; z-index: 1; }
+        .stat-label { font-size: 0.95rem; opacity: 0.95; margin-top: 10px; position: relative; z-index: 1; }
+
+        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .section-title { font-size: 1.5rem; font-weight: 700; color: #1e293b; }
+        
+        .table-container { background: white; border-radius: 15px; box-shadow: 0 10px 40px rgba(0,0,0,0.08); overflow: hidden; margin-bottom: 40px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 18px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+        th { background: #f8fafc; font-weight: 700; color: #1e293b; font-size: 0.95rem; text-transform: uppercase; }
+        td { color: #475569; }
+        tr:hover { background: #f8fafc; }
+
+        .status { padding: 6px 14px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; }
+        .status-pending { background: #fef3c7; color: #d97706; }
+        .status-reviewed { background: #dbeafe; color: #2563eb; }
+        .status-shortlisted { background: #dcfce7; color: #16a34a; }
+        .status-rejected { background: #fee2e2; color: #dc2626; }
+
+        .action-buttons { display: flex; gap: 8px; }
+        .btn-small { padding: 8px 14px; border: none; border-radius: 8px; cursor: pointer; font-size: 0.85rem; font-weight: 600; transition: all 0.3s; }
+        .btn-view { background: #3b82f6; color: white; }
+        .btn-view:hover { background: #2563eb; }
+
+        .no-access { text-align: center; padding: 100px 20px; color: #64748b; }
+        .no-access i { font-size: 4rem; color: #2563eb; margin-bottom: 20px; }
+
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center; }
+        .modal.active { display: flex; }
+        .modal-content { background: white; border-radius: 20px; padding: 40px; max-width: 700px; width: 90%; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+        .modal-close { float: right; background: none; border: none; font-size: 2rem; cursor: pointer; color: #64748b; }
+        .modal-header { font-size: 1.5rem; font-weight: 700; margin-bottom: 25px; color: #1e293b; }
+
+        .form-group { margin-bottom: 20px; }
+        .form-label { display: block; margin-bottom: 8px; font-weight: 600; color: #1e293b; }
+        .form-input, .form-textarea, .form-select { width: 100%; padding: 12px; border: 2px solid #e2e8f0; border-radius: 10px; font-size: 1rem; font-family: inherit; }
+        .form-input:focus, .form-textarea:focus, .form-select:focus { outline: none; border-color: #2563eb; }
+        .form-textarea { resize: vertical; min-height: 100px; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+
+        .form-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 30px; }
+        .btn-cancel { background: #e2e8f0; color: #1e293b; padding: 12px 25px; border: none; border-radius: 10px; cursor: pointer; font-size: 1rem; font-weight: 600; }
+        .btn-submit { background: #2563eb; color: white; padding: 12px 30px; border: none; border-radius: 10px; cursor: pointer; font-size: 1rem; font-weight: 600; }
+
+        .btn-primary { background: #2563eb; color: white; padding: 12px 25px; border: none; border-radius: 10px; cursor: pointer; font-size: 1rem; font-weight: 600; transition: all 0.3s; }
+        .btn-primary:hover { background: #1e40af; }
+
+        .toast { position: fixed; bottom: 20px; right: 20px; background: #1e293b; color: white; padding: 16px 24px; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); z-index: 2000; animation: slideIn 0.3s ease; }
+        .toast.success { background: #10b981; }
+        .toast.error { background: #dc2626; }
+        @keyframes slideIn { from { transform: translateX(400px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+        .action-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; }
+        .action-header button { margin-bottom: 0; }
+
+        @media (max-width: 768px) {
+            .stats-grid { grid-template-columns: 1fr; }
+            table { font-size: 0.9rem; }
+            th, td { padding: 12px; }
+            .action-buttons { flex-direction: column; }
+            .form-row { grid-template-columns: 1fr; }
+            .modal-content { padding: 25px; }
+            .section-header { flex-direction: column; align-items: flex-start; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="nav-container">
+                <div class="logo">
+                    <i class="fas fa-briefcase"></i>
+                    JobPortal <span style="color: #dc2626;">Admin</span>
+                </div>
+                <ul class="nav-menu">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="jobs.html">Jobs</a></li>
+                    <li><a href="companies.html">Companies</a></li>
+                    <li id="adminLink" style="display: list-item;"><a href="admin.html">Dashboard</a></li>
+                    <li id="logoutLi" style="display: none;"><a href="#" onclick="logoutUser(); return false;">Logout</a></li>
+                    <li id="loginLi" style="display: none;"><a href="login.html">Login</a></li>
+                </ul>
+                <div class="hamburger">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <section class="admin-dashboard">
+        <div class="container">
+            <div class="page-header">
+                <h1><i class="fas fa-chart-line"></i> Admin Dashboard</h1>
+                <p>Manage jobs, applications, and monitor system activity</p>
+            </div>
+
+            <div id="noAdminAccess" class="no-access" style="display: none;">
+                <i class="fas fa-user-shield"></i>
+                <h2>Admin Access Required</h2>
+                <p>Please <a href="login.html">login</a> with admin credentials</p>
+            </div>
+
+            <div id="adminContent" style="display: none;">
+                <!-- Statistics -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalApps">0</div>
+                        <div class="stat-label">Total Applications</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalUsers">-</div>
+                        <div class="stat-label">Total Users</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="pendingApps">0</div>
+                        <div class="stat-label">Pending Review</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="shortlistedApps">0</div>
+                        <div class="stat-label">Shortlisted</div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="action-header" style="margin-bottom: 40px;">
+                    <h2 class="section-title">Applications Management</h2>
+                    <div style="display: flex; gap: 10px;">
+                        <button onclick="openJobPostingModal()" class="btn-primary" style="background: #10b981;">
+                            <i class="fas fa-plus"></i> Post New Job
+                        </button>
+                        <button onclick="loadApplications()" class="btn-primary" style="background: #2563eb;">
+                            <i class="fas fa-sync-alt"></i> Refresh
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Applications Table -->
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Applicant</th>
+                                <th>Email</th>
+                                <th>Job Title</th>
+                                <th>Company</th>
+                                <th>Applied Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="applicationsTable">
+                            <tr><td colspan="7" style="text-align: center; color: #94a3b8;">Loading applications...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Job Posting Modal -->
+    <div id="jobPostingModal" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeJobPostingModal()">&times;</button>
+            <div class="modal-header"><i class="fas fa-plus-circle"></i> Post New Job</div>
+            
+            <form onsubmit="submitJobPosting(event)">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Job Title *</label>
+                        <input type="text" id="jobTitle" class="form-input" placeholder="e.g., Senior Developer" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Company *</label>
+                        <select id="jobCompany" class="form-select" required>
+                            <option value="">Select Company...</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Location *</label>
+                        <input type="text" id="jobLocation" class="form-input" placeholder="e.g., New York" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Job Type *</label>
+                        <select id="jobType" class="form-select" required>
+                            <option value="">Select Type...</option>
+                            <option value="Full-time">Full-time</option>
+                            <option value="Part-time">Part-time</option>
+                            <option value="Contract">Contract</option>
+                            <option value="Internship">Internship</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Salary Range *</label>
+                    <input type="text" id="jobSalary" class="form-input" placeholder="e.g., $80k - $120k" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Job Description</label>
+                    <textarea id="jobDescription" class="form-textarea" placeholder="Describe the job responsibilities and requirements..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Requirements (comma-separated)</label>
+                    <textarea id="jobRequirements" class="form-textarea" placeholder="e.g., 5+ years experience, React, Node.js, AWS"></textarea>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn-cancel" onclick="closeJobPostingModal()">Cancel</button>
+                    <button type="submit" class="btn-submit">
+                        <i class="fas fa-check"></i> Post Job
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Application Status Modal -->
+    <div id="statusModal" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeStatusModal()">&times;</button>
+            <div class="modal-header">Update Application Status</div>
+            
+            <div style="background: #f8fafc; padding: 20px; border-radius: 10px; margin-bottom: 25px;">
+                <div style="font-size: 0.9rem; color: #64748b;">Applicant</div>
+                <div style="font-size: 1.2rem; font-weight: 700; color: #1e293b;" id="statusApplicantName"></div>
+                <div style="font-size: 0.9rem; color: #64748b; margin-top: 8px;">Job: <strong id="statusJobTitle"></strong></div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Change Status *</label>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <button type="button" onclick="updateStatus('reviewed')" class="status-btn" style="padding: 15px; border: 2px solid #2563eb; background: white; color: #2563eb; border-radius: 10px; cursor: pointer; font-weight: 600;">
+                        <i class="fas fa-eye"></i> Mark Reviewed
+                    </button>
+                    <button type="button" onclick="updateStatus('shortlisted')" class="status-btn" style="padding: 15px; border: 2px solid #10b981; background: white; color: #10b981; border-radius: 10px; cursor: pointer; font-weight: 600;">
+                        <i class="fas fa-star"></i> Shortlist
+                    </button>
+                    <button type="button" onclick="updateStatus('rejected')" class="status-btn" style="padding: 15px; border: 2px solid #ef4444; background: white; color: #ef4444; border-radius: 10px; cursor: pointer; font-weight: 600;">
+                        <i class="fas fa-times"></i> Reject
+                    </button>
+                </div>
+            </div>
+
+            <div style="margin-top: 25px; padding: 15px; background: #f0fdf4; border-left: 4px solid #10b981; border-radius: 8px; display: none;" id="resumeSection">
+                <div style="font-weight: 600; color: #16a34a; margin-bottom: 10px;">Resume</div>
+                <div style="color: #475569; line-height: 1.6; max-height: 250px; overflow-y: auto;" id="resumeContent"></div>
+            </div>
+
+            <div class="form-actions" style="margin-top: 30px;">
+                <button type="button" class="btn-cancel" onclick="closeStatusModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 JobPortal Admin. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Toast notification -->
+    <div id="toast" class="toast" style="display: none;"></div>
+
+    <script src="script.js"></script>
+    <script>
+        let currentApplicationId = null;
+        let companies = [];
+
+        document.addEventListener('DOMContentLoaded', function() {
+            if (!isAdmin()) {
+                document.getElementById('noAdminAccess').style.display = 'block';
+                document.getElementById('adminContent').style.display = 'none';
+                return;
+            }
+
+            document.getElementById('adminContent').style.display = 'block';
+            document.getElementById('noAdminAccess').style.display = 'none';
+
+            loadCompaniesForDropdown();
+            loadApplications();
+        });
+
+        async function loadCompaniesForDropdown() {
+            try {
+                companies = await apiGet('/companies') || [];
+                const select = document.getElementById('jobCompany');
+                select.innerHTML = '<option value="">Select Company...</option>';
+                companies.forEach(c => {
+                    const option = document.createElement('option');
+                    option.value = c.id;
+                    option.textContent = c.name;
+                    select.appendChild(option);
+                });
+            } catch (err) {
+                console.error('Failed to load companies:', err);
+            }
+        }
+
+        async function loadApplications() {
+            try {
+                applications = await apiGet('/applications') || [];
+                const userStats = await apiGet('/users-stats') || {};
+                
+                updateStats(userStats);
+                renderApplicationsTable();
+            } catch (err) {
+                console.error('Failed to load applications:', err);
+                showToast('Failed to load applications', 'error');
+            }
+        }
+
+        function updateStats(stats) {
+            const total = applications.length || 0;
+            const pending = applications.filter(a => a.status === 'pending').length || 0;
+            const shortlisted = applications.filter(a => a.status === 'shortlisted').length || 0;
+
+            document.getElementById('totalApps').textContent = total;
+            document.getElementById('totalUsers').textContent = stats.total_users || '-';
+            document.getElementById('pendingApps').textContent = pending;
+            document.getElementById('shortlistedApps').textContent = shortlisted;
+        }
+
+        function renderApplicationsTable() {
+            const table = document.getElementById('applicationsTable');
+            if (!applications || applications.length === 0) {
+                table.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 40px; color: #94a3b8;"><i class="fas fa-inbox"></i> No applications yet</td></tr>';
+                return;
+            }
+
+            table.innerHTML = applications.map(app => `
+                <tr>
+                    <td style="font-weight: 600; color: #1e293b;">${app.applicant_name}</td>
+                    <td>${app.applicant_email}</td>
+                    <td>${app.job_title}</td>
+                    <td>${app.company_name}</td>
+                    <td>${new Date(app.applied_date).toLocaleDateString()}</td>
+                    <td>
+                        <span class="status status-${app.status}">
+                            <i class="fas fa-${getStatusIcon(app.status)}"></i>
+                            ${app.status.charAt(0).toUpperCase() + app.status.slice(1)}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="action-buttons">
+                            <button onclick="openStatusModal(${app.id}, '${app.applicant_name}', '${app.job_title}', '${app.resume}')" class="btn-small btn-view">
+                                <i class="fas fa-eye"></i> Review
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function getStatusIcon(status) {
+            const icons = {
+                pending: 'hourglass-half',
+                reviewed: 'eye',
+                shortlisted: 'star',
+                rejected: 'times-circle'
+            };
+            return icons[status] || 'question-circle';
+        }
+
+        function openJobPostingModal() {
+            document.getElementById('jobTitle').value = '';
+            document.getElementById('jobCompany').value = '';
+            document.getElementById('jobLocation').value = '';
+            document.getElementById('jobType').value = '';
+            document.getElementById('jobSalary').value = '';
+            document.getElementById('jobDescription').value = '';
+            document.getElementById('jobRequirements').value = '';
+            document.getElementById('jobPostingModal').classList.add('active');
+        }
+
+        function closeJobPostingModal() {
+            document.getElementById('jobPostingModal').classList.remove('active');
+        }
+
+        async function submitJobPosting(event) {
+            event.preventDefault();
+
+            const jobData = {
+                title: document.getElementById('jobTitle').value.trim(),
+                company_id: parseInt(document.getElementById('jobCompany').value),
+                location: document.getElementById('jobLocation').value.trim(),
+                type: document.getElementById('jobType').value,
+                salary: document.getElementById('jobSalary').value.trim(),
+                description: document.getElementById('jobDescription').value.trim(),
+                requirements: document.getElementById('jobRequirements').value.trim()
+            };
+
+            if (!jobData.title || !jobData.company_id || !jobData.location || !jobData.type || !jobData.salary) {
+                showToast('Please fill all required fields', 'error');
+                return;
+            }
+
+            try {
+                const result = await apiPost('/jobs', jobData);
+                showToast('Job posted successfully! 🎉', 'success');
+                closeJobPostingModal();
+                loadApplications();
+            } catch (err) {
+                showToast('Failed to post job: ' + err.message, 'error');
+            }
+        }
+
+        function openStatusModal(appId, applicantName, jobTitle, resume) {
+            currentApplicationId = appId;
+            document.getElementById('statusApplicantName').textContent = applicantName;
+            document.getElementById('statusJobTitle').textContent = jobTitle;
+            
+            if (resume && resume.trim()) {
+                document.getElementById('resumeSection').style.display = 'block';
+                document.getElementById('resumeContent').textContent = resume;
+            } else {
+                document.getElementById('resumeSection').style.display = 'none';
+            }
+
+            document.getElementById('statusModal').classList.add('active');
+        }
+
+        function closeStatusModal() {
+            document.getElementById('statusModal').classList.remove('active');
+            currentApplicationId = null;
+        }
+
+        async function updateStatus(newStatus) {
+            try {
+                await apiPut(`/applications/${currentApplicationId}`, { status: newStatus });
+                showToast(`Application marked as ${newStatus}! ✓`, 'success');
+                closeStatusModal();
+                loadApplications();
+            } catch (err) {
+                showToast('Failed to update status: ' + err.message, 'error');
+            }
+        }
+
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast ${type}`;
+            toast.style.display = 'block';
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
+

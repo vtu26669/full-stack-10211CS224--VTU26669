@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JobPortal - Find Your Dream Job</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="nav-container">
+                <div class="logo">
+                    <i class="fas fa-briefcase"></i>
+                    JobPortal
+                </div>
+                <ul class="nav-menu">
+                    <li><a href="#home">Home</a></li>
+                    <li><a href="jobs.html">Jobs</a></li>
+                    <li><a href="companies.html">Companies</a></li>
+<li id="loginLi"><a href="login.html">Login</a></li>
+                    <li id="registerLi"><a href="register.html">Register</a></li>
+                    <li id="adminLink" style="display:none;"><a href="admin.html">Admin</a></li>
+                    <li id="logoutLi" style="display:none;"><a href="#" onclick="logoutUser(); return false;">Logout</a></li>
+                </ul>
+                <div class="hamburger">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <section id="home" class="hero">
+        <div class="hero-content">
+            <h1>Find Your Dream Job</h1>
+            <p>Discover thousands of job opportunities from top companies worldwide.</p>
+            <div class="search-bar">
+                <input type="text" id="searchInput" placeholder="Job title, company, or keywords...">
+                <select id="locationFilter">
+                    <option value="">All Locations</option>
+                    <option value="New York">New York</option>
+                    <option value="London">London</option>
+                    <option value="Remote">Remote</option>
+                </select>
+                <button onclick="searchJobs()"><i class="fas fa-search"></i> Search</button>
+            </div>
+        </div>
+    </section>
+
+    <section class="featured-jobs">
+        <div class="container">
+            <h2>Featured Jobs</h2>
+            <div id="featuredJobsList" class="jobs-grid">
+                <!-- Jobs populated by JS -->
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 JobPortal. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>

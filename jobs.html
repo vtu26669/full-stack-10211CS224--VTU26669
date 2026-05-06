@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Browse Jobs - JobPortal</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="nav-container">
+                <div class="logo">
+                    <i class="fas fa-briefcase"></i>
+                    JobPortal
+                </div>
+                <ul class="nav-menu">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="#jobs" class="active">Jobs</a></li>
+                    <li><a href="companies.html">Companies</a></li>
+<li id="loginLi"><a href="login.html">Login</a></li>
+                    <li id="registerLi"><a href="register.html">Register</a></li>
+                    <li id="adminLink" style="display:none;"><a href="admin.html">Admin</a></li>
+                    <li id="logoutLi" style="display:none;"><a href="#" onclick="logoutUser(); return false;">Logout</a></li>
+                </ul>
+                <div class="hamburger">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <section class="jobs-page" style="margin-top: 70px; padding: 100px 0;">
+        <div class="container">
+            <div class="page-header">
+                <h1>Find Perfect Jobs</h1>
+                <p>Browse 1000+ jobs from top companies</p>
+            </div>
+
+            <div class="jobs-controls">
+                <div class="search-section">
+                    <input type="text" id="jobsSearch" placeholder="Search jobs by title, company...">
+                    <button onclick="filterJobs()"><i class="fas fa-search"></i></button>
+                </div>
+                <div class="filters">
+                    <select id="jobTypeFilter">
+                        <option value="">All Types</option>
+                        <option value="Full-time">Full-time</option>
+                        <option value="Contract">Contract</option>
+                        <option value="Part-time">Part-time</option>
+                    </select>
+                    <select id="locationFilterJobs">
+                        <option value="">All Locations</option>
+                        <option value="New York">New York</option>
+                        <option value="London">London</option>
+                        <option value="Remote">Remote</option>
+                    </select>
+                    <select id="salaryFilter">
+                        <option value="">All Salaries</option>
+                        <option value="100000">$100k+</option>
+                        <option value="150000">$150k+</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="jobs-stats">
+                <span id="jobsCount">6 jobs found</span>
+                <button onclick="clearFilters()" class="clear-btn">Clear filters</button>
+            </div>
+
+            <div id="jobsList" class="jobs-grid">
+                <!-- Jobs populated by JS -->
+            </div>
+
+            <div id="noJobs" class="no-jobs" style="display: none;">
+                <i class="fas fa-search"></i>
+                <h3>No jobs found</h3>
+                <p>Try adjusting your search or filters</p>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 JobPortal. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        // Load jobs page specific script
+        document.addEventListener('DOMContentLoaded', function() {
+            displayAllJobs();
+        });
+    </script>
+</body>
+</html>

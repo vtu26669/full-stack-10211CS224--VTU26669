@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Companies - JobPortal</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="nav-container">
+                <div class="logo">
+                    <i class="fas fa-briefcase"></i>
+                    JobPortal
+                </div>
+                <ul class="nav-menu">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="jobs.html">Jobs</a></li>
+                    <li><a href="#companies" class="active">Companies</a></li>
+<li id="loginLi"><a href="login.html">Login</a></li>
+                    <li id="registerLi"><a href="register.html">Register</a></li>
+                    <li id="adminLink" style="display:none;"><a href="admin.html">Admin</a></li>
+                    <li id="logoutLi" style="display:none;"><a href="#" onclick="logoutUser(); return false;">Logout</a></li>
+                </ul>
+                <div class="hamburger">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <section class="companies-page" style="margin-top: 70px; padding: 100px 0; background: #f8fafc;">
+        <div class="container">
+            <div class="page-header">
+                <h1>Top Companies</h1>
+                <p>Discover great companies hiring now</p>
+            </div>
+
+            <div class="companies-grid">
+                <div class="company-card featured-company">
+                    <div class="company-logo-large">
+                        <img src="https://via.placeholder.com/120x120/2563eb/ffffff?text=TC" alt="TechCorp">
+                    </div>
+                    <h3>TechCorp</h3>
+                    <p>Leading tech innovator with 5000+ employees</p>
+                    <div class="company-stats">
+                        <span><i class="fas fa-briefcase"></i> 25 open positions</span>
+                        <span><i class="fas fa-star"></i> 4.8 rating</span>
+                    </div>
+                    <button class="company-btn">View Jobs</button>
+                </div>
+
+                <div class="company-card">
+                    <div class="company-logo">
+                        <img src="https://via.placeholder.com/80x80/7c3aed/ffffff?text=DH" alt="DesignHub">
+                    </div>
+                    <h3>DesignHub</h3>
+                    <p>Creative agency specializing in UI/UX</p>
+                    <div class="company-stats">
+                        <span>12 open positions</span>
+                    </div>
+                </div>
+
+                <div class="company-card">
+                    <div class="company-logo">
+                        <img src="https://via.placeholder.com/80x80/059669/ffffff?text=CS" alt="CloudScale">
+                    </div>
+                    <h3>CloudScale</h3>
+                    <p>Cloud infrastructure experts</p>
+                    <div class="company-stats">
+                        <span>18 open positions</span>
+                    </div>
+                </div>
+
+                <div class="company-card">
+                    <div class="company-logo">
+                        <img src="https://via.placeholder.com/80x80/f59e0b/ffffff?text=DW" alt="DataWorks">
+                    </div>
+                    <h3>DataWorks</h3>
+                    <p>AI and data science leader</p>
+                    <div class="company-stats">
+                        <span>15 open positions</span>
+                    </div>
+                </div>
+
+                <div class="company-card">
+                    <div class="company-logo">
+                        <img src="https://via.placeholder.com/80x80/10b981/ffffff?text=WI" alt="WebInnovate">
+                    </div>
+                    <h3>WebInnovate</h3>
+                    <p>Frontend development specialists</p>
+                    <div class="company-stats">
+                        <span>22 open positions</span>
+                    </div>
+                </div>
+
+                <div class="company-card">
+                    <div class="company-logo">
+                        <img src="https://via.placeholder.com/80x80/ef4444/ffffff?text=AM" alt="API Masters">
+                    </div>
+                    <h3>API Masters</h3>
+                    <p>Backend and API experts</p>
+                    <div class="company-stats">
+                        <span>10 open positions</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 JobPortal. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
